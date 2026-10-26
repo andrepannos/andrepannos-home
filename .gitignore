@@ -3,4 +3,8 @@ prints depoimentos/
 node_modules/
 .DS_Store
 .vercel
+.env
+.env.*
 .env*.local
+!.env.example
+!.env.*.example
