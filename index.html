@@ -40,7 +40,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=20260927-3">
+  <link rel="stylesheet" href="styles.css?v=20261111-1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -88,7 +88,7 @@
           <p class="service-description">
             Se inscreva na minha agência de TikTok Shop para ser treinado por nós e alavancar suas vendas na plataforma
           </p>
-          <a href="https://volumaker.com.br/" target="_blank" rel="noopener" class="btn-outline">Quero me inscrever</a>
+          <a href="https://volumaker.com.br/casting" class="btn-outline" data-form-title="Inscrição de creators">Quero me inscrever</a>
         </div>
 
         <!-- Card 2 - Mentoria em Grupo -->
@@ -102,7 +102,7 @@
         </div>
 
         <!-- Card 3 - Creator Review -->
-        <div class="service-card">
+        <div class="service-card" hidden>
           <img src="creatorbox-card.png" alt="Creator Box" class="service-image">
           <h3 class="service-title">Avaliação de Perfil</h3>
           <p class="service-description">
@@ -118,7 +118,7 @@
           <p class="service-description">
             Vamos definir juntos sua estratégia de conteúdo e vendas, para que você seja único e desejável no seu nicho.
           </p>
-          <a href="https://mentoria.andrepannos.com.br" target="_blank" rel="noopener" class="btn-outline">Contratar mentoria</a>
+          <a href="https://mentorias.andrepannos.com.br/formulario-embed.html" class="btn-outline" data-form-title="Inscrição para mentoria">Contratar mentoria</a>
         </div>
 
       </div>
@@ -185,6 +185,14 @@
     </div>
   </footer>
 
+  <dialog class="form-dialog" aria-labelledby="form-dialog-title">
+    <div class="form-dialog-header">
+      <h2 id="form-dialog-title"></h2>
+      <button type="button" class="form-dialog-close" aria-label="Fechar formulário">&times;</button>
+    </div>
+    <iframe class="form-dialog-frame" title="Formulário de inscrição"></iframe>
+  </dialog>
+
   <!-- WhatsApp Button -->
   <a href="https://wa.me/5511911348800" class="whatsapp-btn" target="_blank" rel="noopener">
     <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
@@ -192,5 +200,31 @@
     </svg>
   </a>
 
+  <script>
+    const formDialog = document.querySelector('.form-dialog');
+    const formFrame = document.querySelector('.form-dialog-frame');
+    const formTitle = document.querySelector('#form-dialog-title');
+
+    document.querySelectorAll('[data-form-title]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        if (typeof formDialog.showModal !== 'function') return;
+        event.preventDefault();
+        formTitle.textContent = link.dataset.formTitle;
+        formFrame.title = link.dataset.formTitle;
+        if (formFrame.src !== link.href) formFrame.src = link.href;
+        formDialog.showModal();
+      });
+    });
+
+    document.querySelector('.form-dialog-close').addEventListener('click', () => formDialog.close());
+    formDialog.addEventListener('close', () => formFrame.removeAttribute('src'));
+    window.addEventListener('message', (event) => {
+      if (event.origin === 'https://mentorias.andrepannos.com.br' &&
+          event.source === formFrame.contentWindow &&
+          event.data?.type === 'mentorias-form-close') {
+        formDialog.close();
+      }
+    });
+  </script>
 </body>
 </html>
