@@ -40,7 +40,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=20261111-2">
+  <link rel="stylesheet" href="styles.css?v=20261112-1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -88,7 +88,7 @@
           <p class="service-description">
             Se inscreva na minha agência de TikTok Shop para ser treinado por nós e alavancar suas vendas na plataforma
           </p>
-          <a href="https://volumaker.com.br/casting" class="btn-outline" data-form-title="Inscrição de creators">Quero me inscrever</a>
+          <a href="https://volumaker.com.br/casting" class="btn-outline" data-form="casting" data-form-title="Inscrição de creators">Quero me inscrever</a>
         </div>
 
         <!-- Card 2 - Mentoria em Grupo -->
@@ -118,7 +118,7 @@
           <p class="service-description">
             Vamos definir juntos sua estratégia de conteúdo e vendas, para que você seja único e desejável no seu nicho.
           </p>
-          <a href="https://mentorias.andrepannos.com.br/formulario-embed.html" class="btn-outline" data-form-title="Inscrição para mentoria">Contratar mentoria</a>
+          <a href="https://mentorias.andrepannos.com.br/formulario-embed.html" class="btn-outline" data-form="mentoria" data-form-title="Inscrição para mentoria">Contratar mentoria</a>
         </div>
 
       </div>
@@ -190,7 +190,8 @@
       <h2 id="form-dialog-title"></h2>
       <button type="button" class="form-dialog-close" aria-label="Fechar formulário">&times;</button>
     </div>
-    <iframe class="form-dialog-frame" title="Formulário de inscrição"></iframe>
+    <iframe class="form-dialog-frame" data-form-frame="casting" title="Inscrição de creators" allow="clipboard-write" hidden></iframe>
+    <iframe class="form-dialog-frame" data-form-frame="mentoria" title="Inscrição para mentoria" hidden></iframe>
   </dialog>
 
   <!-- WhatsApp Button -->
@@ -202,27 +203,32 @@
 
   <script>
     const formDialog = document.querySelector('.form-dialog');
-    const formFrame = document.querySelector('.form-dialog-frame');
+    const formFrames = document.querySelectorAll('.form-dialog-frame');
+    const mentoriaFrame = document.querySelector('[data-form-frame="mentoria"]');
     const formTitle = document.querySelector('#form-dialog-title');
+    let activeFrame;
 
-    document.querySelectorAll('[data-form-title]').forEach((link) => {
+    document.querySelectorAll('[data-form]').forEach((link) => {
       link.addEventListener('click', (event) => {
-        if (typeof formDialog.showModal !== 'function') return;
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+            typeof formDialog.showModal !== 'function') return;
         event.preventDefault();
+        activeFrame = document.querySelector(`[data-form-frame="${link.dataset.form}"]`);
+        formFrames.forEach((frame) => { frame.hidden = frame !== activeFrame; });
         formTitle.textContent = link.dataset.formTitle;
-        formFrame.title = link.dataset.formTitle;
-        if (formFrame.src !== link.href) formFrame.src = link.href;
+        if (!activeFrame.hasAttribute('src')) activeFrame.src = link.href;
         formDialog.showModal();
       });
     });
 
     document.querySelector('.form-dialog-close').addEventListener('click', () => formDialog.close());
-    formDialog.addEventListener('close', () => formFrame.removeAttribute('src'));
     window.addEventListener('message', (event) => {
       if (event.origin === 'https://mentorias.andrepannos.com.br' &&
-          event.source === formFrame.contentWindow &&
+          event.source === mentoriaFrame.contentWindow &&
           event.data?.type === 'mentorias-form-close') {
-        formDialog.close();
+        // O formulário interno já foi fechado; ele precisa ser reiniciado na próxima abertura.
+        mentoriaFrame.removeAttribute('src');
+        if (formDialog.open && activeFrame === mentoriaFrame) formDialog.close();
       }
     });
   </script>
