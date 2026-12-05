@@ -552,9 +552,13 @@ img {
   }
 
   .hero-content .logo,
-  .hero-content .hero-description,
-  .hero-content .hero-video {
+  .hero-content .hero-description {
     margin-bottom: 0;
+  }
+
+  .hero-content .hero-video,
+  .hero-content .btn-primary {
+    display: none;
   }
 
   .hero-profile-image {
